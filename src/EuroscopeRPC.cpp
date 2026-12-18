@@ -155,6 +155,11 @@ void rpc::EuroscopeRPC::updatePresence()
         break;
     }
 
+    // VCL mentor (_M_) and instructor (_I_) callsigns, on the live network or in sweatbox
+    const bool connected = connectionType_ == State::CONTROLLING || connectionType_ == State::OBSERVING || connectionType_ == State::SWEATBOX;
+    if (connected && (currentController_.find("_M_") != std::string::npos || currentController_.find("_I_") != std::string::npos))
+        controller = "Đang hành student";
+
     std::string imageKey = "";
 	std::string imageText = "";
 
@@ -238,8 +243,6 @@ void rpc::EuroscopeRPC::updateConnectionType()
             currentFrequency_ = freq.substr(0, freq.length() - 3);
         }
         else connectionType_ = State::OBSERVING;
-        currentController_ = selfController.GetCallsign();
-		std::transform(currentController_.begin(), currentController_.end(), currentController_.begin(), ::toupper);
         break;
     case CONNECTION_TYPE_SWEATBOX:
         connectionType_ = State::SWEATBOX;
@@ -258,6 +261,11 @@ void rpc::EuroscopeRPC::updateConnectionType()
         }
         connectionType_ = State::IDLE;
         break;
+    }
+
+    if (connectionType_ == State::CONTROLLING || connectionType_ == State::OBSERVING || connectionType_ == State::SWEATBOX) {
+        currentController_ = selfController.GetCallsign();
+        std::transform(currentController_.begin(), currentController_.end(), currentController_.begin(), ::toupper);
     }
 }
 
