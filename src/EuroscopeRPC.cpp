@@ -69,6 +69,7 @@ void __declspec (dllexport) EuroScopePlugInExit()
 void EuroscopeRPC::Initialize()
 {
     StartTime = time(nullptr);
+    lastUpdate_ = StartTime;
 
     try
     {
@@ -114,48 +115,10 @@ void rpc::EuroscopeRPC::changeIdlingText()
 {
     static int counter;
 	counter++;
-    static constexpr std::array<std::string_view, 41> idlingTexts = {
-        "Waiting for traffic",
-        "Monitoring frequencies",
-        "Checking FL5000 for conflicts",
-        "Watching the skies",
-        "Searching for binoculars",
-        "Listening to ATC chatter",
-        "Scanning for aircrafts",
-        "Awaiting calls",
-        "Tracking airspace",
-        "Possible pilot deviation, I have a number...",
-        "Clearing ILS 22R",
-        "Observing traffic flow",
-        "Monitoring silence",
-        "Awaiting handoffs",
-        "Recording ATIS",
-        "Radar scope screensaver",
-		"Checking NOTAMs",
-		"Deleting SIDs from Flight Plans",
-        "Answering radio checks",
-        "Trying to contact UNICOM",
-        "Arguing that France is not on strike",
-        "Waiting for a readback",
-        "Trying to find the strip printer",
-        "Explaining wake turbulence again",
-        "Reading the wrong scratchpad",
-        "Wondering where the handoff went",
-        "Assigning random headings professionally",
-        "Resolving TCAS diplomacy",
-        "Waiting for CPDLC to replace humanity",
-        "Watching pilots miss MIDDLE1",
-        "Monitoring questionable shortcuts",
-        "Spacing arrivals with hope and optimism",
-        "Politely denying shortcuts",
-        "Watching VFRs discover weather",
-        "Watching the approach sequence collapse",
-        "Trying to avoid paperwork",
-        "Trying to contact that one aircraft again",
-        "Ensuring everyone survives the merge",
-        "Explaining: standby MEANS STANDBY",
-        "Silently judging non-standard phraseology",
-        "Preparing emotionally for the next VFR"
+    static constexpr std::array<std::string_view, 3> idlingTexts = {
+        "Đang nghỉ nhìn cái l gì?",
+        "Đang ngồi uống rượu",
+        "Đang ngồi chơi xơi nước"
     };
 
     idlingText_ = std::string(idlingTexts[counter % idlingTexts.size()]);
@@ -177,7 +140,7 @@ void rpc::EuroscopeRPC::updatePresence()
         state = "Aircraft tracked: " + std::to_string(aircraftTracked_) + " of " + std::to_string(totalAircrafts_);
         break;
     case State::OBSERVING:
-        controller = "Observing as " + currentController_;
+        controller = "Quan sát";
         state = "Aircraft in range: " + std::to_string(totalAircrafts_);
         break;
     case State::SWEATBOX:
@@ -196,10 +159,6 @@ void rpc::EuroscopeRPC::updatePresence()
 	std::string imageText = "";
 
     switch (tier_) {
-        case Tier::SILVER:
-            imageKey = "silver";
-            imageText = "On a " + std::to_string(onlineTime_) + " hour streak";
-            break;
         case Tier::GOLD:
             if (imageKey.empty()) imageKey = "gold";
             imageText = "On a " + std::to_string(onlineTime_) + " hour streak";
@@ -207,7 +166,7 @@ void rpc::EuroscopeRPC::updatePresence()
         case Tier::NONE:
         default:
             imageKey = "main";
-            imageText = "French VACC";
+            imageText = "VCLvACC";
 			break;
     }
 
@@ -218,7 +177,7 @@ void rpc::EuroscopeRPC::updatePresence()
 	}
 
     if (imageKey.empty()) imageKey = "main";
-	if (imageText.empty()) imageText = "French VACC";
+	if (imageText.empty()) imageText = "VCLvACC";
 
     static thread_local std::string stateStorage;
     static thread_local std::string detailsStorage;
@@ -250,11 +209,16 @@ void rpc::EuroscopeRPC::updateData()
 	updateConnectionType();
 	getAicraftCount();
 
-	if (std::time(nullptr) - StartTime > 2 * HOUR_THRESHOLD) tier_ = Tier::GOLD;
-    else if (std::time(nullptr) - StartTime > HOUR_THRESHOLD) tier_ = Tier::SILVER;
+	// The streak counts controlling time only: observing pauses it, disconnecting resets it
+	const int64_t now = std::time(nullptr);
+	if (connectionType_ == State::CONTROLLING || connectionType_ == State::SWEATBOX) controllingTime_ += now - lastUpdate_;
+	else if (connectionType_ == State::IDLE) controllingTime_ = 0;
+	lastUpdate_ = now;
+
+	if (controllingTime_ > HOUR_THRESHOLD) tier_ = Tier::GOLD;
 	else tier_ = Tier::NONE;
 
-	onlineTime_ = static_cast<int>((std::time(nullptr) - StartTime) / 3600); // in hours
+	onlineTime_ = static_cast<int>(controllingTime_ / 3600); // in hours
     isOnFire_ = (aircraftTracked_ >= ONFIRE_THRESHOLD);
 }
 

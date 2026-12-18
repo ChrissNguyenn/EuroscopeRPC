@@ -58,6 +58,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE discord-rpc)
 target_link_libraries(${PROJECT_NAME} PRIVATE EUROSCOPE_SDK)
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/External/EuroScopeSDK/include ${CMAKE_SOURCE_DIR}/External/discord-rpc/include)
 
+# The sources hold Vietnamese text and Discord expects UTF-8, whatever the PC's codepage
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE /utf-8)
+endif()
+
 # Set output directory and properties
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"

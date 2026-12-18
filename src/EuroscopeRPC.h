@@ -21,17 +21,17 @@ enum State {
 
 enum Tier {
     NONE = 0,
-    SILVER,
     GOLD
 };
 
 namespace rpc {
-    constexpr auto APPLICATION_ID = "1408567135428673546";
+    // VCLvACC's Discord app: it sets the card title and images, see assets/discord/README.md
+    constexpr auto APPLICATION_ID = "1583378603465515060";
     static int64_t StartTime;
     static bool SendPresence = true;
 
 	constexpr uint32_t ONFIRE_THRESHOLD = 10; // 10 Traffics
-	constexpr uint32_t HOUR_THRESHOLD = 7200; // 2 hour
+	constexpr uint32_t HOUR_THRESHOLD = 3600; // 1 hour
 
     class EuroscopeRPCCommandProvider;
 
@@ -77,12 +77,13 @@ namespace rpc {
 
 		int tier_ = Tier::NONE;
         bool isOnFire_ = false;
-		bool isSilver_ = false;
         bool isGolden_ = false;
         std::string currentController_ = "";
         std::string currentFrequency_ = "";
-		std::string idlingText_ = "Watching the skies";
+		std::string idlingText_ = "Đang nghỉ nhìn cái l gì?";
 		int onlineTime_ = 0; // in hours
+		int64_t controllingTime_ = 0; // in seconds
+		int64_t lastUpdate_ = 0;
 		std::unordered_set<std::string> trackedCallsigns_;
         
 		uint32_t totalTracks_ = 0;
