@@ -1,32 +1,38 @@
 ﻿# 🚦 EuroscopeRPC
 
-**Discord Rich Presence integration for Euroscope.**  
+**Discord Rich Presence integration for Euroscope, VCLvACC edition.**  
 Bring your ATC sessions to life with dynamic Discord status updates!
 
 ---
 
 ## ✨ Features
 
-- 🎲 **Idle Quotes**
+- 🎲 **Idle Quotes**: rotating Vietnamese quotes while not connected
   <br>
-  <img width="271" height="114" alt="Capture d'écran 2025-08-23 204255" src="https://github.com/user-attachments/assets/69e661e6-0a93-4a13-8c39-5cdecf1b4329" />
-  <img width="271" height="115" alt="image" src="https://github.com/user-attachments/assets/092c8686-57b6-472b-a4d7-a0a94dcb1fc2" />
+  <img src="assets/readme/idle.png" width="342" alt="Idle card: Đang ngồi uống rượu, Idling">
 
-
-- 👀 **Observer Status**
+- 👀 **Observer Status**: "Quan sát" and the number of aircraft in range
   <br>
-  <img width="265" height="103" alt="Observer" src="https://github.com/user-attachments/assets/88a71d83-d8b3-4465-8791-3e59e5449640" />
+  <img src="assets/readme/observing.png" width="342" alt="Observing card: Quan sát, Aircraft in range: 23">
 
-- 🛫 **Controlling Status**
+- 🛫 **Controlling Status**: callsign, frequency and aircraft tracked, with the radar badge
   <br>
-  <img width="270" height="115" alt="Controlling 1" src="https://github.com/user-attachments/assets/910dee72-b862-444e-9c3e-26d6ab9a3451" />
-  <img width="270" height="115" alt="Controlling 2" src="https://github.com/user-attachments/assets/b05c197a-0e75-433c-a6f9-455419e6373f" />
+  <img src="assets/readme/controlling.png" width="342" alt="Controlling card: Controlling VVTS_APP 125.500, Aircraft tracked: 4 of 23">
 
-- 🔄 **Dynamic Display**
+- 🎓 **Mentor / instructor**: "Đang hành student" for callsigns with `_M_` or `_I_`, such as VVTS_M_GND or VVHM_I_CTR, live or in sweatbox
   <br>
-  <img width="300" height="120" alt="Dynamic" src="https://github.com/user-attachments/assets/b022a507-4675-47b4-8db0-e3370a6b4e3d" />
-  <img width="288" height="121" alt="image" src="https://github.com/user-attachments/assets/787654ac-38d9-4bf2-be9a-11e6b0a185cf" />
+  <img src="assets/readme/mentor.png" width="342" alt="Mentor card: Đang hành student, Aircraft tracked: 2 of 14">
 
+- 🔄 **1-hour streak**: the Make VCLvACC Great Again banner after 1 hour of controlling or sweatbox time
+  <br>
+  <img src="assets/readme/gold.png" width="342" alt="Streak card: gold banner, Controlling VVHM_CTR 132.350">
+
+- 🔥 **On Fire!**: a flame when tracking 10 aircraft or more, with or without the streak
+  <br>
+  <img src="assets/readme/mainfire.png" width="342" alt="On fire card: Controlling VVTS_GND 121.900, Aircraft tracked: 11 of 30">
+  <img src="assets/readme/goldfire.png" width="342" alt="Streak and on fire card: Controlling VVTS_TWR 118.700, Aircraft tracked: 12 of 31">
+
+These are mockups of the Discord card built from the real images and the text the plugin sends. The images live in the VCLvACC Discord application, not in the DLL: see [assets/discord](assets/discord/README.md).
 
 ---
 
@@ -44,3 +50,8 @@ Pull requests and suggestions are welcome!
 Feel free to open an issue for bugs or feature requests.
 
 ---
+
+## 🙏 Credits
+
+Based on [EuroscopeRPC](https://github.com/AlexisBalzano/EuroscopeRPC) by Alexis Balzano, originally made for the French vACC.
+Licence: GPLv3, as declared upstream in `src/Version.h.in`.

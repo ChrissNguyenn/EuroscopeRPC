@@ -40,7 +40,14 @@ include_directories(
 )
 
 # Find external dependencies
+# discord-rpc asks for CMake < 3.5, which CMake 4 refuses; looks for rapidjson only in its own
+# thirdparty folder, so point it at vcpkg's; and reformats its sources with any clang-format it
+# finds, which its .clang-format breaks, so make that search fail
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+set(RAPIDJSON "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" CACHE PATH "rapidjson root for discord-rpc" FORCE)
+set(CLANG_FORMAT_SUFFIX "-not-used")
 add_subdirectory(External/discord-rpc)
+unset(CMAKE_POLICY_VERSION_MINIMUM)
 
 # Source files
 # To set after starting development
@@ -57,6 +64,11 @@ set_target_properties(EUROSCOPE_SDK PROPERTIES
 target_link_libraries(${PROJECT_NAME} PRIVATE discord-rpc)
 target_link_libraries(${PROJECT_NAME} PRIVATE EUROSCOPE_SDK)
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/External/EuroScopeSDK/include ${CMAKE_SOURCE_DIR}/External/discord-rpc/include)
+
+# The sources hold Vietnamese text and Discord expects UTF-8, whatever the PC's codepage
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE /utf-8)
+endif()
 
 # Set output directory and properties
 set_target_properties(${PROJECT_NAME} PROPERTIES
