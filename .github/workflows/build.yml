@@ -31,9 +31,11 @@ jobs:
       - name: Bootstrap vcpkg
         run: .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
 
-      # discord-rpc still asks for CMake < 3.5, which CMake 4 refuses without this
+      # discord-rpc still asks for CMake < 3.5, which CMake 4 refuses without the policy flag.
+      # It also reformats its own sources when clang-format is installed, and its config breaks
+      # the runner's clang-format, so hide clang-format from it.
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCPKG_TARGET_TRIPLET=x86-windows -DBUILD_EXAMPLES=OFF "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCPKG_TARGET_TRIPLET=x86-windows -DBUILD_EXAMPLES=OFF "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCLANG_FORMAT_CMD=CLANG_FORMAT_CMD-NOTFOUND"
 
       - name: Build
         run: cmake --build build
