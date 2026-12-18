@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # EuroScope is a 32-bit program, so the plugin must be a 32-bit MSVC DLL
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: TheMrMilchmann/setup-msvc-dev@v4
+        with:
+          arch: x86
+
+      # The SDK import library is gitignored here: use the copy committed in CoVCL, pinned and checksummed
+      - name: Get EuroScope SDK library
+        shell: bash
+        run: |
+          mkdir -p External/EuroscopeSDK/lib
+          curl -fsSL -o External/EuroscopeSDK/lib/EuroScopePlugInDll.lib https://raw.githubusercontent.com/ChrissNguyenn/CoVCL/492e5f5c64c3934690c29118f61c6bc5be2d1e34/lib/EuroScopePlugInDll.lib
+          echo "99b5b5b03ecf01732d10894e0c6c849a6e6b27dfafa6ecd470207ab60d5524fb  External/EuroscopeSDK/lib/EuroScopePlugInDll.lib" | sha256sum -c -
+
+      - name: Bootstrap vcpkg
+        run: .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCPKG_TARGET_TRIPLET=x86-windows -DBUILD_EXAMPLES=OFF
+
+      - name: Build
+        run: cmake --build build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: EuroscopeRPC
+          path: build/bin/EuroscopeRPC.dll
+          if-no-files-found: error
