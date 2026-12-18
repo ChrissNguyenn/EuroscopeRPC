@@ -7,16 +7,32 @@ Bring your ATC sessions to life with dynamic Discord status updates!
 
 ## ✨ Features
 
-| Large image | Status | Example text |
-|---|---|---|
-| <img src="assets/discord/main.png" width="60" alt="VCLvACC logo"> | 🎲 **Idle Quotes** | Đang ngồi chơi xơi nước |
-| <img src="assets/discord/main.png" width="60" alt="VCLvACC logo"> | 👀 **Observer Status** | Quan sát, aircraft in range: 43 |
-| <img src="assets/discord/main.png" width="60" alt="VCLvACC logo"> | 🛫 **Controlling Status** | Controlling, with frequency and aircraft tracked |
-| <img src="assets/discord/main.png" width="60" alt="VCLvACC logo"> | 🎓 **Mentor / instructor** | Đang hành student, for callsigns with `_M_` or `_I_` such as VVTS_M_GND or VVHM_I_CTR, live or in sweatbox |
-| <img src="assets/discord/gold.png" width="60" alt="VCLvACC banner on gold"> | 🔄 **Online streak** | Make VCLvACC Great Again banner after 1 hour of controlling |
-| <img src="assets/discord/mainfire.png" width="60" alt="VCLvACC logo with a flame"> <img src="assets/discord/goldfire.png" width="60" alt="Gold banner with a flame"> | 🔥 **On Fire!** | Tracking 10 aircraft or more |
+- 🎲 **Idle Quotes**: rotating Vietnamese quotes while not connected
+  <br>
+  <img src="assets/readme/idle.png" width="342" alt="Idle card: Đang ngồi uống rượu, Idling">
 
-The images live in the VCLvACC Discord application, not in the DLL: see [assets/discord](assets/discord/README.md).
+- 👀 **Observer Status**: "Quan sát" and the number of aircraft in range
+  <br>
+  <img src="assets/readme/observing.png" width="342" alt="Observing card: Quan sát, Aircraft in range: 23">
+
+- 🛫 **Controlling Status**: callsign, frequency and aircraft tracked, with the radar badge
+  <br>
+  <img src="assets/readme/controlling.png" width="342" alt="Controlling card: Controlling VVTS_APP 125.500, Aircraft tracked: 4 of 23">
+
+- 🎓 **Mentor / instructor**: "Đang hành student" for callsigns with `_M_` or `_I_`, such as VVTS_M_GND or VVHM_I_CTR, live or in sweatbox
+  <br>
+  <img src="assets/readme/mentor.png" width="342" alt="Mentor card: Đang hành student, Aircraft tracked: 2 of 14">
+
+- 🔄 **1-hour streak**: the Make VCLvACC Great Again banner after 1 hour of controlling or sweatbox time
+  <br>
+  <img src="assets/readme/gold.png" width="342" alt="Streak card: gold banner, Controlling VVHM_CTR 132.350">
+
+- 🔥 **On Fire!**: a flame when tracking 10 aircraft or more, with or without the streak
+  <br>
+  <img src="assets/readme/mainfire.png" width="342" alt="On fire card: Controlling VVTS_GND 121.900, Aircraft tracked: 11 of 30">
+  <img src="assets/readme/goldfire.png" width="342" alt="Streak and on fire card: Controlling VVTS_TWR 118.700, Aircraft tracked: 12 of 31">
+
+These are mockups of the Discord card built from the real images and the text the plugin sends. The images live in the VCLvACC Discord application, not in the DLL: see [assets/discord](assets/discord/README.md).
 
 ---
 
