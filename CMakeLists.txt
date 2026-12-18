@@ -40,7 +40,14 @@ include_directories(
 )
 
 # Find external dependencies
+# discord-rpc asks for CMake < 3.5, which CMake 4 refuses; looks for rapidjson only in its own
+# thirdparty folder, so point it at vcpkg's; and reformats its sources with any clang-format it
+# finds, which its .clang-format breaks, so make that search fail
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+set(RAPIDJSON "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}" CACHE PATH "rapidjson root for discord-rpc" FORCE)
+set(CLANG_FORMAT_SUFFIX "-not-used")
 add_subdirectory(External/discord-rpc)
+unset(CMAKE_POLICY_VERSION_MINIMUM)
 
 # Source files
 # To set after starting development
