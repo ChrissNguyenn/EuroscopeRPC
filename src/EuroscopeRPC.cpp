@@ -69,7 +69,17 @@ void __declspec (dllexport) EuroScopePlugInExit()
 void EuroscopeRPC::Initialize()
 {
     StartTime = time(nullptr);
-    lastUpdate_ = StartTime;
+
+    // Radio names live next to the DLL; without the file the callsign is shown as before
+    HMODULE self = nullptr;
+    char dllPath[MAX_PATH] = {};
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCSTR>(&EuroScopePlugInInit), &self)
+        && GetModuleFileNameA(self, dllPath, MAX_PATH) > 0) {
+        std::string dir = dllPath;
+        dir.erase(dir.find_last_of("\\/") + 1);
+        positionNames_ = loadPositionNames(dir + "EuroscopeRPC_positions.txt");
+    }
 
     try
     {
@@ -115,10 +125,48 @@ void rpc::EuroscopeRPC::changeIdlingText()
 {
     static int counter;
 	counter++;
-    static constexpr std::array<std::string_view, 3> idlingTexts = {
-        "Đang nghỉ nhìn cái l gì?",
-        "Đang ngồi uống rượu",
-        "Đang ngồi chơi xơi nước"
+    static constexpr std::array<std::string_view, 41> idlingTexts = {
+        "Waiting for traffic",
+        "Monitoring frequencies",
+        "Checking FL5000 for conflicts",
+        "Watching the skies",
+        "Searching for binoculars",
+        "Listening to ATC chatter",
+        "Scanning for aircrafts",
+        "Awaiting calls",
+        "Tracking airspace",
+        "Possible pilot deviation, I have a number...",
+        "Clearing ILS 22R",
+        "Observing traffic flow",
+        "Monitoring silence",
+        "Awaiting handoffs",
+        "Recording ATIS",
+        "Radar scope screensaver",
+		"Checking NOTAMs",
+		"Deleting SIDs from Flight Plans",
+        "Answering radio checks",
+        "Trying to contact UNICOM",
+        "Arguing that France is not on strike",
+        "Waiting for a readback",
+        "Trying to find the strip printer",
+        "Explaining wake turbulence again",
+        "Reading the wrong scratchpad",
+        "Wondering where the handoff went",
+        "Assigning random headings professionally",
+        "Resolving TCAS diplomacy",
+        "Waiting for CPDLC to replace humanity",
+        "Watching pilots miss MIDDLE1",
+        "Monitoring questionable shortcuts",
+        "Spacing arrivals with hope and optimism",
+        "Politely denying shortcuts",
+        "Watching VFRs discover weather",
+        "Watching the approach sequence collapse",
+        "Trying to avoid paperwork",
+        "Trying to contact that one aircraft again",
+        "Ensuring everyone survives the merge",
+        "Explaining: standby MEANS STANDBY",
+        "Silently judging non-standard phraseology",
+        "Preparing emotionally for the next VFR"
     };
 
     idlingText_ = std::string(idlingTexts[counter % idlingTexts.size()]);
@@ -136,11 +184,14 @@ void rpc::EuroscopeRPC::updatePresence()
 
     switch (connectionType_) {
     case State::CONTROLLING:
-        controller = "Controlling " + currentController_ + " " + currentFrequency_;
+        if (const auto name = positionNames_.find(currentController_); name != positionNames_.end())
+            controller = name->second + " " + currentFrequency_;
+        else
+            controller = "Controlling " + currentController_ + " " + currentFrequency_;
         state = "Aircraft tracked: " + std::to_string(aircraftTracked_) + " of " + std::to_string(totalAircrafts_);
         break;
     case State::OBSERVING:
-        controller = "Quan sát";
+        controller = "Observing as " + currentController_;
         state = "Aircraft in range: " + std::to_string(totalAircrafts_);
         break;
     case State::SWEATBOX:
@@ -155,15 +206,14 @@ void rpc::EuroscopeRPC::updatePresence()
         break;
     }
 
-    // VCL mentor (_M_) and instructor (_I_) callsigns, on the live network or in sweatbox
-    const bool connected = connectionType_ == State::CONTROLLING || connectionType_ == State::OBSERVING || connectionType_ == State::SWEATBOX;
-    if (connected && (currentController_.find("_M_") != std::string::npos || currentController_.find("_I_") != std::string::npos))
-        controller = "Đang hành student";
-
     std::string imageKey = "";
 	std::string imageText = "";
 
     switch (tier_) {
+        case Tier::SILVER:
+            imageKey = "silver";
+            imageText = "On a " + std::to_string(onlineTime_) + " hour streak";
+            break;
         case Tier::GOLD:
             if (imageKey.empty()) imageKey = "gold";
             imageText = "On a " + std::to_string(onlineTime_) + " hour streak";
@@ -171,7 +221,7 @@ void rpc::EuroscopeRPC::updatePresence()
         case Tier::NONE:
         default:
             imageKey = "main";
-            imageText = "VCLvACC";
+            imageText = "French VACC";
 			break;
     }
 
@@ -182,7 +232,7 @@ void rpc::EuroscopeRPC::updatePresence()
 	}
 
     if (imageKey.empty()) imageKey = "main";
-	if (imageText.empty()) imageText = "VCLvACC";
+	if (imageText.empty()) imageText = "French VACC";
 
     static thread_local std::string stateStorage;
     static thread_local std::string detailsStorage;
@@ -214,16 +264,11 @@ void rpc::EuroscopeRPC::updateData()
 	updateConnectionType();
 	getAicraftCount();
 
-	// The streak counts controlling time only: observing pauses it, disconnecting resets it
-	const int64_t now = std::time(nullptr);
-	if (connectionType_ == State::CONTROLLING || connectionType_ == State::SWEATBOX) controllingTime_ += now - lastUpdate_;
-	else if (connectionType_ == State::IDLE) controllingTime_ = 0;
-	lastUpdate_ = now;
-
-	if (controllingTime_ > HOUR_THRESHOLD) tier_ = Tier::GOLD;
+	if (std::time(nullptr) - StartTime > 2 * HOUR_THRESHOLD) tier_ = Tier::GOLD;
+    else if (std::time(nullptr) - StartTime > HOUR_THRESHOLD) tier_ = Tier::SILVER;
 	else tier_ = Tier::NONE;
 
-	onlineTime_ = static_cast<int>(controllingTime_ / 3600); // in hours
+	onlineTime_ = static_cast<int>((std::time(nullptr) - StartTime) / 3600); // in hours
     isOnFire_ = (aircraftTracked_ >= ONFIRE_THRESHOLD);
 }
 
@@ -239,10 +284,11 @@ void rpc::EuroscopeRPC::updateConnectionType()
     case CONNECTION_TYPE_DIRECT:
         if (selfController.IsController()) {
             connectionType_ = State::CONTROLLING;
-            std::string freq = std::to_string(selfController.GetPrimaryFrequency());
-            currentFrequency_ = freq.substr(0, freq.length() - 3);
+            currentFrequency_ = formatFrequency(selfController.GetPrimaryFrequency());
         }
         else connectionType_ = State::OBSERVING;
+        currentController_ = selfController.GetCallsign();
+		std::transform(currentController_.begin(), currentController_.end(), currentController_.begin(), ::toupper);
         break;
     case CONNECTION_TYPE_SWEATBOX:
         connectionType_ = State::SWEATBOX;
@@ -261,11 +307,6 @@ void rpc::EuroscopeRPC::updateConnectionType()
         }
         connectionType_ = State::IDLE;
         break;
-    }
-
-    if (connectionType_ == State::CONTROLLING || connectionType_ == State::OBSERVING || connectionType_ == State::SWEATBOX) {
-        currentController_ = selfController.GetCallsign();
-        std::transform(currentController_.begin(), currentController_.end(), currentController_.begin(), ::toupper);
     }
 }
 
