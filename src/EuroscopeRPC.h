@@ -7,6 +7,7 @@
 #include <Windows.h>
 #include <EuroScopePlugIn.h>
 #include <discord_rpc.h>
+#include "PositionNames.h"
 
 using namespace EuroScopePlugIn;
 
@@ -80,6 +81,7 @@ namespace rpc {
         bool isGolden_ = false;
         std::string currentController_ = "";
         std::string currentFrequency_ = "";
+        PositionNames positionNames_; // callsign -> radio name, from EuroscopeRPC_positions.txt
 		std::string idlingText_ = "Đang nghỉ nhìn cái l gì?";
 		int onlineTime_ = 0; // in hours
 		int64_t controllingTime_ = 0; // in seconds

@@ -71,6 +71,17 @@ void EuroscopeRPC::Initialize()
     StartTime = time(nullptr);
     lastUpdate_ = StartTime;
 
+    // Radio names live next to the DLL; without the file the callsign is shown as before
+    HMODULE self = nullptr;
+    char dllPath[MAX_PATH] = {};
+    if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCSTR>(&EuroScopePlugInInit), &self)
+        && GetModuleFileNameA(self, dllPath, MAX_PATH) > 0) {
+        std::string dir = dllPath;
+        dir.erase(dir.find_last_of("\\/") + 1);
+        positionNames_ = loadPositionNames(dir + "EuroscopeRPC_positions.txt");
+    }
+
     try
     {
         initialized_ = true;
@@ -136,7 +147,10 @@ void rpc::EuroscopeRPC::updatePresence()
 
     switch (connectionType_) {
     case State::CONTROLLING:
-        controller = "Controlling " + currentController_ + " " + currentFrequency_;
+        if (const auto name = positionNames_.find(currentController_); name != positionNames_.end())
+            controller = name->second + " " + currentFrequency_;
+        else
+            controller = "Controlling " + currentController_ + " " + currentFrequency_;
         state = "Aircraft tracked: " + std::to_string(aircraftTracked_) + " of " + std::to_string(totalAircrafts_);
         break;
     case State::OBSERVING:
@@ -239,8 +253,7 @@ void rpc::EuroscopeRPC::updateConnectionType()
     case CONNECTION_TYPE_DIRECT:
         if (selfController.IsController()) {
             connectionType_ = State::CONTROLLING;
-            std::string freq = std::to_string(selfController.GetPrimaryFrequency());
-            currentFrequency_ = freq.substr(0, freq.length() - 3);
+            currentFrequency_ = formatFrequency(selfController.GetPrimaryFrequency());
         }
         else connectionType_ = State::OBSERVING;
         break;
