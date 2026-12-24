@@ -27,7 +27,7 @@ enum Tier {
 };
 
 namespace rpc {
-    constexpr auto APPLICATION_ID = "1408567135428673546";
+    constexpr auto APPLICATION_ID = "1583378603465515060";
     static int64_t StartTime;
     static bool SendPresence = true;
 

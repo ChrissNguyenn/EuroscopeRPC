@@ -221,7 +221,7 @@ void rpc::EuroscopeRPC::updatePresence()
         case Tier::NONE:
         default:
             imageKey = "main";
-            imageText = "French VACC";
+            imageText = "VCLvACC";
 			break;
     }
 
@@ -232,7 +232,7 @@ void rpc::EuroscopeRPC::updatePresence()
 	}
 
     if (imageKey.empty()) imageKey = "main";
-	if (imageText.empty()) imageText = "French VACC";
+	if (imageText.empty()) imageText = "VCLvACC";
 
     static thread_local std::string stateStorage;
     static thread_local std::string detailsStorage;
