@@ -1,6 +1,7 @@
 #include "EuroscopeRPC.h"
 #include <numeric>
 #include <chrono>
+#include <ctime>
 #include <algorithm>
 #include <array>
 #include <string_view>
@@ -174,6 +175,12 @@ void rpc::EuroscopeRPC::updatePresence()
     if (connected && (currentController_.find("_M_") != std::string::npos || currentController_.find("_I_") != std::string::npos))
         controller = "Đang hành student";
 
+    // Alternate the state line every 15s on a 1h+ streak so the aircraft count is not lost
+    if (tier_ == Tier::GOLD
+        && (connectionType_ == State::CONTROLLING || connectionType_ == State::SWEATBOX)
+        && (std::time(nullptr) / 15) % 2 != 0)
+        state = "Making VCLvACC Great Again";
+
     std::string imageKey = "";
 	std::string imageText = "";
 
@@ -210,6 +217,17 @@ void rpc::EuroscopeRPC::updatePresence()
     largeImageTextStorage = imageText;
     smallImageTextStorage = "Total Tracks: " + std::to_string(totalTracks_);
 
+    std::string coverageUrl;
+    std::array<DiscordButton, 2> buttons{ {
+        { "VCLvACC Website", "https://vclvacc.net" },
+        { "", "" }
+    } };
+    if (connectionType_ == State::CONTROLLING && !currentController_.empty()) {
+        coverageUrl = "https://vatsim-radar.com/?controller=" + currentController_;
+        buttons[0] = { "My Coverage", coverageUrl.c_str() };
+        buttons[1] = { "VCLvACC Website", "https://vclvacc.net" };
+    }
+
     DiscordRichPresence presence{};
     presence.state = stateStorage.c_str();
     presence.details = detailsStorage.c_str();
@@ -219,6 +237,7 @@ void rpc::EuroscopeRPC::updatePresence()
     presence.smallImageText = smallImageTextStorage.c_str();
     presence.startTimestamp = StartTime;
     presence.instance = 1;
+    presence.buttons = buttons.data();
 
     Discord_UpdatePresence(&presence);
 }

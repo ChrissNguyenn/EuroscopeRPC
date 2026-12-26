@@ -23,7 +23,7 @@ Bring your ATC sessions to life with dynamic Discord status updates!
   <br>
   <img src="assets/readme/mentor.png" width="342" alt="Mentor card: Đang hành student, Aircraft tracked: 2 of 14">
 
-- 🔄 **1-hour streak**: the Make VCLvACC Great Again banner after 1 hour of controlling or sweatbox time
+- 🔄 **1-hour streak**: the Make VCLvACC Great Again banner after 1 hour of controlling or sweatbox time, alternating the status line every 15 seconds between the aircraft count and "Making VCLvACC Great Again"
   <br>
   <img src="assets/readme/gold.png" width="342" alt="Streak card: gold banner, Controlling VVHM_CTR 132.350">
 
@@ -31,6 +31,10 @@ Bring your ATC sessions to life with dynamic Discord status updates!
   <br>
   <img src="assets/readme/mainfire.png" width="342" alt="On fire card: Controlling VVTS_GND 121.900, Aircraft tracked: 11 of 30">
   <img src="assets/readme/goldfire.png" width="342" alt="Streak and on fire card: Controlling VVTS_TWR 118.700, Aircraft tracked: 12 of 31">
+
+- 🗺️ **My Coverage Button**: links to your live controller coverage on VATSIM Radar while controlling
+
+- 🌐 **VCLvACC Website Button**: links to `vclvacc.net` on every presence card
 
 These are mockups of the Discord card built from the real images and the text the plugin sends. The images live in the VCLvACC Discord application, not in the DLL: see [assets/discord](assets/discord/README.md).
 
